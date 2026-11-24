@@ -1,0 +1,194 @@
+.signInForm {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+
+  max-width: 450px;
+  padding: 20px;
+  border-radius: 5px;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+}
+
+.signInContainer {
+  display: flex;
+  flex-direction: column;
+  background-color: #ffffff;
+  width: 100%;
+  max-width: 440px;
+  padding: 30px;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  gap: 10px;
+}
+
+.logo img {
+  width: 150px;
+  height: auto;
+  object-fit: contain;
+}
+
+.signInContainer h1 {
+  font-size: 28px;
+  color: #111827;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-family: "Space Grotesk", sans-serif;
+}
+
+.signInContainer p {
+  font-size: 15px;
+  color: #4b5563;
+  line-height: 1.5;
+}
+
+.signInButtons {
+  display: flex;
+  gap: 10px;
+  background-color: #e3e3e6;
+  border-radius: 10px;
+  padding: 4px;
+  height: 48px;
+}
+
+.signInButtons button {
+  flex: 1;
+  padding: 10px;
+  border: none;
+  border-radius: 8px;
+  color: #111827;
+  font-size: 14px;
+  cursor: pointer;
+  font-weight: 500;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
+}
+
+.signInButtons button:hover {
+  background-color: #111827;
+  color: #f5f5f5;
+}
+
+.signInButton {
+  background-color: #fff;
+}
+
+.createAccountButton {
+  background-color: transparent;
+}
+
+.inputGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 100%;
+  margin-top: 10px;
+}
+
+.inputGroup label {
+  font-size: 14px;
+  color: #000000;
+  font-weight: 600;
+}
+
+.inputGroup p {
+  font-size: 13px;
+  color: #b91c1c;
+}
+
+.inputGroup input {
+  padding: 0 10px;
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  font-size: 15px;
+  height: 45px;
+  color: #111827;
+  outline: none;
+  background-color: #ffffff;
+}
+
+.forgotPassword {
+  display: flex;
+  justify-content: end;
+  font-size: 14px;
+  color: #4b5563;
+  padding: 15px 0;
+}
+
+.forgotPassword a {
+  color: #c2410c;
+  font-weight: 600;
+}
+
+.actionButton {
+  width: 100%;
+  padding: 0 10px;
+  background-color: #c2410c;
+  color: #ffffff;
+  border: none;
+  border-radius: 10px;
+  font-size: 14px;
+  cursor: pointer;
+  font-weight: 600;
+  height: 50px;
+  margin-top: 20px;
+}
+
+.textButton {
+  background: none;
+  border: none;
+  color: #c2410c;
+  cursor: pointer;
+  font: inherit;
+  text-decoration: underline;
+  margin-left: 5px;
+}
+
+.signIn {
+  align-self: center;
+  font-size: 10px;
+  font-weight: bold;
+}
+
+@media (max-width: 600px) {
+  .signInForm {
+    width: 100%;
+    min-height: 100dvh;
+    padding: 0;
+    border-radius: 0;
+    background-color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 10px;
+  }
+
+  .logo {
+    padding: 20px 20px 0;
+  }
+
+  .logo img {
+    width: 130px;
+  }
+
+  .signInContainer {
+    width: 100%;
+    max-width: none;
+    padding: 24px 20px;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .signInContainer h1 {
+    font-size: 24px;
+  }
+
+  .inputGroup input {
+    width: 100%;
+    box-sizing: border-box;
+  }
+}

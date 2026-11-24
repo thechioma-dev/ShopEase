@@ -1,0 +1,59 @@
+.productFilter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.productFilter h2 {
+  font-size: 28px;
+  font-weight: 700;
+  color: #111827;
+  font-family: "Inter", sans-serif;
+  letter-spacing: -0.8px;
+}
+
+.filterControls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.filterControls select {
+  padding: 10px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background-color: #ffffff;
+  color: #111827;
+  font-size: 16px;
+  cursor: pointer;
+  outline: none;
+  font-family: "Inter" sans-serif;
+}
+
+.filterControls option {
+  font-family: "Inter", sans-serif;
+}
+.filterControls select:focus {
+  border-color: #c2410c;
+}
+
+@media (max-width: 600px) {
+  .productFilter {
+    flex-wrap: wrap;
+    gap: 15px;
+  }
+
+  .productFilter h2 {
+    display: none;
+  }
+
+  .filterControls {
+    width: 100%;
+  }
+
+  .filterControls select {
+    flex: 1;
+    min-width: 0;
+  }
+}

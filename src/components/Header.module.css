@@ -1,0 +1,290 @@
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 10px 130px;
+  margin: auto;
+  width: 100%;
+  background-color: #ffffff;
+}
+
+.logo {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #3d2817;
+}
+
+.logo img {
+  width: 150px;
+  height: auto;
+  object-fit: contain;
+}
+
+.searchForm {
+  display: flex;
+  align-items: center;
+  width: 50%;
+  position: relative;
+}
+
+.searchForm input {
+  flex: 1;
+  padding: 1rem 1rem 1rem 3rem;
+  border: 1px solid #ddd;
+  border-radius: 10px 0 0 10px;
+  outline: none;
+  font-size: 16px;
+  color: #4b5563;
+  width: 100%;
+}
+
+.searchIcon {
+  position: absolute;
+  left: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #777;
+  pointer-events: none;
+}
+
+.searchForm button {
+  padding: 1rem 1.2rem;
+  border: none;
+  background-color: #c2410c;
+  color: white;
+  cursor: pointer;
+  border-radius: 0 10px 10px 0;
+  font-weight: bold;
+  font-size: 16px;
+  font-family: "Inter", sans-serif;
+}
+
+.nav ul {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.user {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.nav a {
+  text-decoration: none;
+  color: #333;
+  font-size: 0.95rem;
+}
+
+.nav a,
+.nav button {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.nav svg,
+.searchForm svg {
+  flex-shrink: 0;
+}
+
+.nav li {
+  color: #333;
+  font-size: 0.95rem;
+  font-weight: bold;
+}
+
+.nav button {
+  border: none;
+  background: none;
+  color: #3d2817;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+/* Hide mobile elements on desktop */
+
+.mobileHeader,
+.mobileBottomNav,
+.mobileSearchForm {
+  display: none;
+}
+
+/* Desktop header wrapper */
+
+.desktopHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  width: 100%;
+}
+
+/* Mobile styles */
+
+@media (max-width: 768px) {
+  .navbar {
+    display: block;
+    width: 100%;
+    padding: 0;
+    margin: 0;
+  }
+
+  .desktopHeader {
+    display: none;
+  }
+
+  /* Top mobile header */
+
+  @media (max-width: 768px) {
+    .mobileHeader {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      padding: 12px 20px;
+      background-color: #fff;
+    }
+
+    .mobileTop {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .mobileTop a {
+      display: flex;
+      align-items: center;
+      color: #3d2817;
+    }
+
+    .mobileSearchForm {
+      display: flex;
+      align-items: center;
+      position: relative;
+      width: 100%;
+    }
+
+    .mobileSearchForm input {
+      width: 87%;
+      box-sizing: border-box;
+      padding: 12px 15px 12px 42px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      outline: none;
+      font-size: 14px;
+      margin: auto;
+      font-family: "Inter", sans-serif;
+    }
+
+    .mobileSearchForm .searchIcon {
+      position: absolute;
+      left: 45px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #777;
+    }
+  }
+
+  /* Bottom mobile navigation */
+
+  .mobileBottomNav {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 0;
+    background-color: #fff;
+    border-top: 1px solid #eee;
+    z-index: 1000;
+  }
+
+  .mobileBottomNav a,
+  .mobileBottomNav button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    color: #4b5563;
+    text-decoration: none;
+    font-size: 11px;
+  }
+
+  .mobileBottomNav button {
+    border: none;
+    background: none;
+    cursor: pointer;
+    font-family: inherit;
+  }
+}
+
+@media (max-width: 768px) {
+  .mainContainer {
+    padding-bottom: 80px;
+  }
+}
+
+@media (min-width: 769px) and (max-width: 1160px) {
+  .navbar {
+    padding: 10px 25px;
+  }
+
+  .desktopHeader {
+    justify-content: space-between;
+    gap: 20px;
+  }
+
+  /* Logo */
+  .logo img {
+    width: 115px;
+  }
+
+  /* Search form */
+  .searchForm {
+    width: 40%;
+    min-width: 180px;
+  }
+
+  .searchForm input {
+    padding: 0.75rem 0.75rem 0.75rem 2.5rem;
+    font-size: 13px;
+  }
+
+  .searchForm button {
+    padding: 0.75rem 0.8rem;
+    font-size: 13px;
+  }
+
+  .searchIcon {
+    left: 12px;
+    width: 17px;
+    height: 17px;
+  }
+
+  /* Navigation */
+  .nav ul {
+    gap: 0.8rem;
+  }
+
+  .nav a,
+  .nav button {
+    gap: 0.3rem;
+    font-size: 12px;
+  }
+
+  .nav li {
+    font-size: 12px;
+  }
+
+  .nav svg {
+    width: 17px;
+    height: 17px;
+  }
+}
