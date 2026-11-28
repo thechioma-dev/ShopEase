@@ -37,7 +37,8 @@ function SignInForm() {
         displayName,
       });
 
-      console.log(userDetails.user);
+      // console.log(userDetails.user);
+
       setDisplayName("");
       setRegisterEmail("");
       setRegisterPassword("");

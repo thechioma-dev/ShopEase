@@ -1,3 +1,5 @@
+//dummy data for building the static version, before using API
+
 const products = [
   {
     id: 1,

@@ -8,6 +8,7 @@ import {
   UserRound,
 } from "lucide-react";
 import styles from "../components/Header.module.css";
+
 function Header({ handleLogout, firstName }) {
   return (
     <header className={styles.navbar}>
@@ -28,7 +29,9 @@ function Header({ handleLogout, firstName }) {
         <nav className={styles.nav}>
           <ul>
             <li className={styles.user}>
-              <UserRound size={20} /> Hi, {firstName}
+              <Link to="/dashboard">
+                <UserRound size={20} /> Hi, {firstName}
+              </Link>
             </li>
             <li>
               <Link to="/wishlist">

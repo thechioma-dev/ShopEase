@@ -3,7 +3,7 @@ import Product from "../components/Product";
 import styles from "./ProductDetails.module.css";
 import { ChevronLeft, Heart, ShoppingCart } from "lucide-react";
 
-function ProductDetails({ products }) {
+function ProductDetails({ products, onAddToCart, onAddToWishlist }) {
   return (
     <div className={styles.productContainer}>
       <div className={styles.mobileProductNav}>
@@ -30,7 +30,11 @@ function ProductDetails({ products }) {
         </button>
       </Link>
 
-      <Product products={products} />
+      <Product
+        products={products}
+        onAddToCart={onAddToCart}
+        onAddToWishlist={onAddToWishlist}
+      />
     </div>
   );
 }

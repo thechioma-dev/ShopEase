@@ -1,10 +1,10 @@
 import { useParams } from "react-router-dom";
 import styles from "./Product.module.css";
-import { Heart, ShoppingCart, Star } from "lucide-react";
+import { Heart, ShoppingCart } from "lucide-react";
 import { useState } from "react";
 import StarRating from "./StarRating";
 
-function Product({ products }) {
+function Product({ products, onAddToCart, onAddToWishlist }) {
   const [count, setCount] = useState(1);
   const { productId } = useParams();
 
@@ -71,11 +71,17 @@ function Product({ products }) {
           </div>
 
           <div className={styles.actionBtn}>
-            <button className={styles.addToCartButton}>
+            <button
+              className={styles.addToCartButton}
+              onClick={() => onAddToCart(product, count)}
+            >
               <ShoppingCart size={17} />
               Add to cart
             </button>
-            <button className={styles.saveToWishListButton}>
+            <button
+              className={styles.saveToWishListButton}
+              onClick={() => onAddToWishlist(product)}
+            >
               <Heart size={17} />
               Save to wishlist
             </button>

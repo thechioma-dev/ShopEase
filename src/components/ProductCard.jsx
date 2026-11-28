@@ -1,9 +1,10 @@
-import { Heart, Star, ShoppingCart } from "lucide-react";
+import { Heart, ShoppingCart } from "lucide-react";
 import styles from "./ProductCard.module.css";
 import { Link } from "react-router-dom";
 import StarRating from "./StarRating";
 
-function ProductCard({ product }) {
+function ProductCard({ product, onAddToCart }) {
+  const quantity = 1;
   const {
     id,
     title: name,
@@ -38,7 +39,7 @@ function ProductCard({ product }) {
             <StarRating
               maxRating={5}
               size={17}
-              defaultRating={product.rating}
+              defaultRating={rating}
               readOnly={true}
               color="#D97706"
             />
@@ -53,7 +54,11 @@ function ProductCard({ product }) {
           </div>
         </div>
       </Link>
-      <button className={styles.addToCartButton} disabled={!inStock}>
+      <button
+        className={styles.addToCartButton}
+        disabled={!inStock}
+        onClick={() => onAddToCart(product, quantity)}
+      >
         <ShoppingCart size={17} />
         {inStock ? "Add to cart" : "Out of stock"}
       </button>
