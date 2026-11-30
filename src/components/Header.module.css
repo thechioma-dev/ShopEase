@@ -231,7 +231,7 @@
   }
 }
 
-@media (min-width: 769px) and (max-width: 1160px) {
+@media (min-width: 769px) and (max-width: 1260px) {
   .navbar {
     padding: 10px 25px;
   }
@@ -241,12 +241,10 @@
     gap: 20px;
   }
 
-  /* Logo */
   .logo img {
     width: 115px;
   }
 
-  /* Search form */
   .searchForm {
     width: 40%;
     min-width: 180px;
@@ -268,7 +266,6 @@
     height: 17px;
   }
 
-  /* Navigation */
   .nav ul {
     gap: 0.8rem;
   }

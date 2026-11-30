@@ -9,9 +9,9 @@ import { getAuth } from "firebase/auth";
 // Your web app's Firebase configuration
 // For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const firebaseConfig = {
-  apiKey: "AIzaSyDg6PKOoAaJkXSJPNObTkYIJ_1SaK_Fy3Q",
-  authDomain: "shopease-ecommerce-f483e.firebaseapp.com",
-  projectId: "shopease-ecommerce-f483e",
+  apiKey: import.meta.env.VITE_API_KEY,
+  authDomain: import.meta.env.VITE_AUTH_DOMAIN,
+  projectId: import.meta.env.VITE_PROJECT_ID,
   storageBucket: "shopease-ecommerce-f483e.firebasestorage.app",
   messagingSenderId: "882765801099",
   appId: "1:882765801099:web:478cf3e696b43ad0ab168e",

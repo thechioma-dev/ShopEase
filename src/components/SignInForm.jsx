@@ -14,12 +14,16 @@ function SignInForm() {
   // Sign in states
   const [loginEmail, setLoginEmail] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
+  const [emailError, setEmailError] = useState(false);
 
   // Create account states
   const [displayName, setDisplayName] = useState("");
   const [registerEmail, setRegisterEmail] = useState("");
   const [registerPassword, setRegisterPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [passwordError, setPasswordError] = useState(false);
+
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const navigate = useNavigate();
 
   async function handleCreateAccount(e) {
@@ -55,6 +59,8 @@ function SignInForm() {
   async function handleLogin(e) {
     e.preventDefault();
 
+    setIsSubmitting(true);
+
     try {
       const user = await signInWithEmailAndPassword(
         auth,
@@ -70,7 +76,21 @@ function SignInForm() {
       console.log("Login successful!", user);
     } catch (error) {
       console.log(error.message);
+    } finally {
+      setIsSubmitting(false);
     }
+  }
+
+  function validateEmail(value) {
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    setEmailError(value.length > 0 && !emailPattern.test(value));
+  }
+
+  function validatePassword(value) {
+    const passwordPattern = /^(?=.*\d).{8,}$/;
+
+    setPasswordError(value.length > 0 && !passwordPattern.test(value));
   }
 
   return isSignIn ? (
@@ -86,14 +106,14 @@ function SignInForm() {
 
         <div className={styles.signInButtons}>
           <button
-            className={styles.signInButton}
+            className={isSignIn ? styles.active : styles.inactive}
             onClick={() => setIsSignIn(true)}
           >
             Sign in
           </button>
 
           <button
-            className={styles.createAccountButton}
+            className={!isSignIn ? styles.active : styles.inactive}
             onClick={() => setIsSignIn(false)}
           >
             Create account
@@ -107,9 +127,12 @@ function SignInForm() {
               id="email"
               name="email"
               value={loginEmail}
-              onChange={(e) => setLoginEmail(e.target.value)}
+              onChange={(e) => {
+                setLoginEmail(e.target.value);
+                validateEmail(e.target.value);
+              }}
             />
-            <p>Enter a valid email address</p>
+            {emailError && <p>Enter a valid email address</p>}
           </div>
 
           <div className={styles.inputGroup}>
@@ -127,8 +150,19 @@ function SignInForm() {
             <a href="#">Forgot password?</a>
           </div>
 
-          <button type="submit" className={styles.actionButton}>
-            Sign in
+          <button
+            type="submit"
+            disabled={setIsSubmitting}
+            className={styles.actionButton}
+          >
+            {isSubmitting ? (
+              <>
+                <span className={styles.buttonSpinner}></span>
+                Signing in...
+              </>
+            ) : (
+              "Sign in"
+            )}
           </button>
         </form>
       </div>
@@ -146,14 +180,14 @@ function SignInForm() {
 
         <div className={styles.signInButtons}>
           <button
-            className={styles.signInButton}
+            className={isSignIn ? styles.active : styles.inactive}
             onClick={() => setIsSignIn(true)}
           >
             Sign in
           </button>
 
           <button
-            className={styles.createAccountButton}
+            className={!isSignIn ? styles.active : styles.inactive}
             onClick={() => setIsSignIn(false)}
           >
             Create account
@@ -189,9 +223,12 @@ function SignInForm() {
               id="password"
               name="password"
               value={registerPassword}
-              onChange={(e) => setRegisterPassword(e.target.value)}
+              onChange={(e) => {
+                setRegisterPassword(e.target.value);
+                validatePassword(e.target.value);
+              }}
             />
-            <p>At least 8 characters, with a number.</p>
+            {passwordError && <p>At least 8 characters, with a number.</p>}
           </div>
 
           <div className={styles.inputGroup}>

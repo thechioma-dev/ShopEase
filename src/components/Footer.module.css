@@ -1,0 +1,17 @@
+.footerContainer {
+  border-top: 1px solid #e5e7eb;
+  background: #ffffff;
+  margin-top: 24px;
+  width: 100%;
+}
+
+.footer {
+  width: 90%;
+  margin: auto;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  color: #4b5563;
+}

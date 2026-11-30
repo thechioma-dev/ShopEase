@@ -67,7 +67,7 @@
 }
 
 .signInButtons button:hover {
-  background-color: #111827;
+  background-color: #9a3412;
   color: #f5f5f5;
 }
 
@@ -77,6 +77,36 @@
 
 .createAccountButton {
   background-color: transparent;
+}
+
+.active {
+  background-color: #ffffff;
+}
+
+.inactive {
+  background-color: transparent;
+}
+
+button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+button:disabled {
+  opacity: 0.8;
+  cursor: not-allowed;
+}
+
+.buttonSpinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  flex-shrink: 0;
 }
 
 .inputGroup {

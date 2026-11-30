@@ -148,6 +148,7 @@
 
 @media (max-width: 480px) {
   .wishlist {
+    width: 100%;
     padding: 16px;
   }
 

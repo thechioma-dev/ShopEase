@@ -1,8 +1,9 @@
 import { Navigate, Outlet } from "react-router-dom";
+import Loader from "../components/Loader";
 
 function ProtectedRoute({ user, loading }) {
   if (loading) {
-    return <p>Loading...</p>;
+    return <Loader message="Please wait..." />;
   }
 
   if (!user) {

@@ -16,6 +16,12 @@ function ProductCard({ product, onAddToCart }) {
   } = product;
   const inStock = availabilityStatus !== "Out of Stock";
 
+  function handleAdd(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    alert("hello");
+  }
+
   return (
     <div className={styles.productCard}>
       <Link to={`/products/${id}`} className={styles.productLink}>
@@ -25,6 +31,7 @@ function ProductCard({ product, onAddToCart }) {
           <button
             className={styles.wishlistButton}
             aria-label="Add to wishlist"
+            onClick={handleAdd}
           >
             <Heart size={20} />
           </button>

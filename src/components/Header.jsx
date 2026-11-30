@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import styles from "../components/Header.module.css";
 
-function Header({ handleLogout, firstName }) {
+function Header({ handleLogout, firstName, isHomePage }) {
   return (
     <header className={styles.navbar}>
       <div className={styles.desktopHeader}>
@@ -61,17 +61,21 @@ function Header({ handleLogout, firstName }) {
             <img src="/shopease-logo.png" alt="ShopEase logo" />
           </div>
 
-          <Link to="/cart">
-            <ShoppingCart size={23} />
-          </Link>
+          {isHomePage && (
+            <Link to="/cart">
+              <ShoppingCart size={23} />
+            </Link>
+          )}
         </div>
       </div>
 
-      <form className={styles.mobileSearchForm}>
-        <Search size={20} className={styles.searchIcon} />
+      {isHomePage && (
+        <form className={styles.mobileSearchForm}>
+          <Search size={20} className={styles.searchIcon} />
 
-        <input type="text" placeholder="Search products" />
-      </form>
+          <input type="text" placeholder="Search products" />
+        </form>
+      )}
 
       {/* Mobile Bottom Navigation */}
       <nav className={styles.mobileBottomNav}>
@@ -90,7 +94,7 @@ function Header({ handleLogout, firstName }) {
           <span>Cart</span>
         </Link>
 
-        <button type="button" onClick={handleLogout}>
+        <button type="button">
           <UserRound size={22} />
           <span>Account</span>
         </button>

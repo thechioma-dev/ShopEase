@@ -20,6 +20,8 @@ function App() {
   const [error, setError] = useState("");
   const [cartItems, setCartItems] = useState([]);
   const [wishlistItems, setWishlistItems] = useState([]);
+  const [selectedCategory, setSelectedCategory] = useState("all");
+  const [selectedFeature, setSelectedFeature] = useState("Featured");
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
@@ -33,7 +35,18 @@ function App() {
   useEffect(() => {
     async function fetchProducts() {
       try {
-        const res = await fetch("https://dummyjson.com/products");
+        const baseUrl =
+          selectedCategory === "all"
+            ? "https://dummyjson.com/products"
+            : `https://dummyjson.com/products/category/${selectedCategory}`;
+
+        const url =
+          selectedFeature === "featured"
+            ? baseUrl
+            : `${baseUrl}?sortBy=${
+                selectedFeature === "rating" ? "rating" : "price"
+              }&order=${selectedFeature === "price-low" ? "asc" : "desc"}`;
+        const res = await fetch(url);
 
         if (!res.ok) {
           throw new Error("Failed to fetch products");
@@ -49,7 +62,7 @@ function App() {
     }
 
     fetchProducts();
-  }, []);
+  }, [selectedCategory, selectedFeature]);
 
   if (loading) {
     return <p>Loading...</p>;
@@ -144,6 +157,10 @@ function App() {
                   isLoading={isLoading}
                   onAddToCart={handleAddToCart}
                   onAddToWishlist={handleAddToWishlist}
+                  selectedCategory={selectedCategory}
+                  onCategoryChange={setSelectedCategory}
+                  selectedFeature={selectedFeature}
+                  onFeatureChange={setSelectedFeature}
                 />
               }
             />
