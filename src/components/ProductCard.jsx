@@ -3,7 +3,7 @@ import styles from "./ProductCard.module.css";
 import { Link } from "react-router-dom";
 import StarRating from "./StarRating";
 
-function ProductCard({ product, onAddToCart }) {
+function ProductCard({ product, onAddToCart, onAddToWishlist }) {
   const quantity = 1;
   const {
     id,
@@ -19,7 +19,7 @@ function ProductCard({ product, onAddToCart }) {
   function handleAdd(e) {
     e.preventDefault();
     e.stopPropagation();
-    alert("hello");
+    onAddToWishlist(product);
   }
 
   return (

@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { LockKeyhole, ChevronLeft } from "lucide-react";
 import styles from "./CheckoutPage.module.css";
 
-function Checkout() {
+function Checkout({ cartItems }) {
   const states = [
     "Abia",
     "Adamawa",
@@ -42,39 +42,12 @@ function Checkout() {
     "Zamfara",
   ];
 
-  //dummy data just to build the static UI
-  const orderItems = [
-    {
-      id: 1,
-      name: "iPhone 13 Pro",
-      price: 1099.99,
-      quantity: 1,
-      image:
-        "https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=150",
-    },
-    {
-      id: 2,
-      name: "Calvin Klein CK One",
-      price: 49.99,
-      quantity: 2,
-      image:
-        "https://images.unsplash.com/photo-1541643600914-78b084683601?w=150",
-    },
-    {
-      id: 3,
-      name: "Nike Air Jordan 1 Red And Black",
-      price: 149.99,
-      quantity: 1,
-      image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=150",
-    },
-  ];
-
-  const subtotal = orderItems.reduce(
+  const subtotal = cartItems.reduce(
     (total, item) => total + item.price * item.quantity,
     0,
   );
 
-  const totalItems = orderItems.reduce(
+  const totalItems = cartItems.reduce(
     (total, item) => total + item.quantity,
     0,
   );
@@ -153,18 +126,18 @@ function Checkout() {
           </div>
 
           <div className={styles.orderItems}>
-            {orderItems.map((item) => (
+            {cartItems.map((item) => (
               <div key={item.id} className={styles.orderItem}>
                 <div className={styles.productImage}>
-                  <img src={item.image} alt={item.name} />
+                  <img src={item.thumbnail} alt={item.name} />
 
                   <span className={styles.quantity}>{item.quantity}</span>
                 </div>
 
-                <p className={styles.productName}>{item.name}</p>
+                <p className={styles.productName}>{item.title}</p>
 
                 <span className={styles.productPrice}>
-                  ${(item.price * item.quantity).toFixed(2)}
+                  ₦{(item.price * item.quantity).toLocaleString("en-NG")}
                 </span>
               </div>
             ))}
@@ -176,7 +149,7 @@ function Checkout() {
                 Subtotal ({totalItems} items)
               </span>
               <span className={styles.subTotalPrice}>
-                ${subtotal.toFixed(2)}
+                ₦{subtotal.toLocaleString("en-NG")}
               </span>
             </div>
 
@@ -188,14 +161,14 @@ function Checkout() {
             <div className={styles.total}>
               <strong>Total</strong>
               <strong className={styles.totalPrice}>
-                ${subtotal.toFixed(2)}
+                ₦{subtotal.toLocaleString("en-NG")}
               </strong>
             </div>
           </div>
 
           <button type="button" className={styles.payButton}>
             <LockKeyhole size={16} />
-            Pay ${subtotal.toFixed(2)}
+            Pay ₦{subtotal.toLocaleString("en-NG")}
           </button>
 
           <p className={styles.paymentNote}>

@@ -7,6 +7,7 @@ function HomePage({
   isLoading,
   products,
   onAddToCart,
+  onAddToWishlist,
   selectedCategory,
   onCategoryChange,
   selectedFeature,
@@ -23,7 +24,11 @@ function HomePage({
       {isLoading ? (
         <Loader message="Loading product..." />
       ) : (
-        <ProductList products={products} onAddToCart={onAddToCart} />
+        <ProductList
+          products={products}
+          onAddToCart={onAddToCart}
+          onAddToWishlist={onAddToWishlist}
+        />
       )}
     </div>
   );

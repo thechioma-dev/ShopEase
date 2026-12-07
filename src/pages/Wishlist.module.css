@@ -138,6 +138,23 @@
   font-family: "Inter", sans-serif;
 }
 
+.emptyWishlist {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  padding: 30px;
+}
+
+.emptyWishlist h2 {
+  font-size: 32px;
+  font-family: "Inter", sans-serif;
+}
+
+.emptyWishlist p {
+  font-size: 16px;
+}
+
 /* Media Query */
 
 @media (max-width: 900px) {

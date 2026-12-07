@@ -2,7 +2,7 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import SignInPage from "./pages/SignInPage";
 import { useEffect, useState } from "react";
 import { onAuthStateChanged, signOut } from "firebase/auth";
-import { auth } from "./firebase/firebase";
+import { auth, db } from "./firebase/firebase";
 import ProtectedRoute from "./components/ProtectedRoute";
 
 import StoreLayout from "./layouts/StoreLayout";
@@ -11,6 +11,14 @@ import ProductDetails from "./pages/ProductDetails";
 import Cart from "./pages/Cart";
 import Wishlist from "./pages/Wishlist";
 import CheckoutPage from "./pages/CheckoutPage";
+import {
+  collection,
+  deleteDoc,
+  doc,
+  onSnapshot,
+  setDoc,
+  updateDoc,
+} from "firebase/firestore";
 
 function App() {
   const [user, setUser] = useState(null);
@@ -64,6 +72,48 @@ function App() {
     fetchProducts();
   }, [selectedCategory, selectedFeature]);
 
+  useEffect(() => {
+    if (loading) return;
+    if (!user) return;
+
+    const unsubscribe = onSnapshot(
+      collection(db, "users", user.uid, "cart"),
+      (snapshot) => {
+        const documents = snapshot.docs.map((document) => {
+          return {
+            id: document.id,
+            ...document.data(),
+          };
+        });
+
+        setCartItems(documents);
+      },
+    );
+
+    return unsubscribe;
+  }, [user, loading]);
+
+  useEffect(() => {
+    if (loading) return;
+    if (!user) return;
+
+    const unsubscribe = onSnapshot(
+      collection(db, "users", user.uid, "wishlist"),
+      (snapshot) => {
+        const documents = snapshot.docs.map((document) => {
+          return {
+            id: document.id,
+            ...document.data(),
+          };
+        });
+
+        setWishlistItems(documents);
+      },
+    );
+
+    return unsubscribe;
+  }, [user, loading]);
+
   if (loading) {
     return <p>Loading...</p>;
   }
@@ -78,8 +128,12 @@ function App() {
     }
   }
 
-  function handleAddToCart(product, quantity) {
+  async function handleAddToCart(product, quantity) {
     const existingItem = cartItems.find((item) => item.id === product.id);
+
+    const updatedQuantity = existingItem
+      ? existingItem.quantity + quantity
+      : quantity;
 
     if (existingItem) {
       setCartItems((items) =>
@@ -92,49 +146,142 @@ function App() {
     } else {
       setCartItems((items) => [...items, { ...product, quantity }]);
     }
+
+    await saveCartItems(product, updatedQuantity);
   }
 
-  function handleAddToWishlist(product) {
+  async function saveCartItems(product, quantity) {
+    try {
+      if (!user) return;
+
+      await setDoc(
+        doc(db, "users", user.uid, "cart", String(product.id)),
+        {
+          title: product.title,
+          id: product.id,
+          price: product.price,
+          thumbnail: product.thumbnail,
+          category: product.category,
+          quantity: quantity,
+        },
+        { merge: true },
+      );
+
+      console.log("cart items saved successfully");
+    } catch (error) {
+      console.log(error);
+    }
+  }
+
+  async function saveWishlistItems(product) {
+    try {
+      if (!user) return;
+
+      await setDoc(doc(db, "users", user.uid, "wishlist", String(product.id)), {
+        title: product.title,
+        id: product.id,
+        price: product.price,
+        thumbnail: product.thumbnail,
+        category: product.category,
+      });
+    } catch (error) {
+      console.error(error);
+    }
+  }
+
+  async function handleAddToWishlist(product) {
     const existingItem = wishlistItems.find((item) => item.id === product.id);
 
     if (existingItem) return;
 
     setWishlistItems((items) => [...items, product]);
+
+    await saveWishlistItems(product);
   }
 
-  function handleRemoveFromWishlist(id) {
-    setWishlistItems((items) => items.filter((item) => item.id !== id));
+  // function handleRemoveFromWishlist(id) {
+  //   setWishlistItems((items) => items.filter((item) => item.id !== id));
+  // }
+
+  async function handleRemoveFromWishlist(id) {
+    try {
+      await deleteDoc(doc(db, "users", user.uid, "wishlist", String(id)));
+    } catch (error) {
+      console.error(error);
+    }
   }
 
-  function handleDeleteFromCart(id) {
-    setCartItems((items) => items.filter((item) => item.id !== id));
+  // function handleDeleteFromCart(id) {
+  //   setCartItems((items) => items.filter((item) => item.id !== id));
+  // }
+
+  async function handleDeleteFromCart(id) {
+    try {
+      await deleteDoc(doc(db, "users", user.uid, "cart", String(id)));
+    } catch (error) {
+      console.log("Error deleting cart item:", error);
+    }
   }
 
-  function handleMoveAllToCart() {
-    wishlistItems.forEach((item) => handleAddToCart(item, 1));
+  // function handleMoveAllToCart() {
+  //   wishlistItems.forEach((item) => handleAddToCart(item, 1));
 
-    setWishlistItems([]);
+  //   setWishlistItems([]);
+  // }
+
+  async function handleMoveAllToCart() {
+    try {
+      for (const item of wishlistItems) {
+        await handleAddToCart(item, 1);
+        await handleRemoveFromWishlist(item.id);
+      }
+    } catch (error) {
+      console.error("Error moving all items to cart:", error);
+    }
   }
 
-  function handleIncreaseQuantity(id) {
-    setCartItems((items) =>
-      items.map((item) =>
-        item.id === id ? { ...item, quantity: item.quantity + 1 } : item,
-      ),
-    );
+  //   function handleIncreaseQuantity(id) {
+  //   setCartItems((items) =>
+  //     items.map((item) =>
+  //       item.id === id ? { ...item, quantity: item.quantity + 1 } : item,
+  //     ),
+  //   );
+  // }
+
+  async function handleIncreaseQuantity(id) {
+    const item = cartItems.find((item) => item.id === id);
+
+    if (!item) return;
+
+    try {
+      await updateDoc(doc(db, "users", user.uid, "cart", String(id)), {
+        quantity: item.quantity + 1,
+      });
+    } catch (error) {
+      console.log("Error increasing quantity:", error);
+    }
   }
 
-  function handleDecreaseQuantity(id) {
-    setCartItems((items) =>
-      items.map((item) =>
-        item.id === id && item.quantity > 1
-          ? {
-              ...item,
-              quantity: item.quantity - 1,
-            }
-          : item,
-      ),
-    );
+  //   function handleDecreaseQuantity(id) {
+  //   setCartItems((items) =>
+  //     items.map((item) =>
+  //       item.id === id ? { ...item, quantity: item.quantity - 1 } : item,
+  //     ),
+  //   );
+  // }
+
+  async function handleDecreaseQuantity(id) {
+    const item = cartItems.find((item) => item.id === id);
+
+    if (!item || item.quantity <= 1) return;
+
+    try {
+      await updateDoc(doc(db, "users", user.uid, "cart", String(id)), {
+        quantity: item.quantity - 1,
+      });
+    } catch (error) {
+      console.log("Error decreasing quantity:", error);
+    }
   }
 
   return (
@@ -197,7 +344,10 @@ function App() {
               }
             />
 
-            <Route path="/checkout" element={<CheckoutPage />} />
+            <Route
+              path="/checkout"
+              element={<CheckoutPage cartItems={cartItems} />}
+            />
           </Route>
         </Route>
 

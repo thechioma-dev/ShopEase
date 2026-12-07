@@ -258,6 +258,23 @@
   margin-top: 15px;
 }
 
+.emptyCart {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  padding: 30px;
+}
+
+.emptyCart h2 {
+  font-size: 32px;
+  font-family: "Inter", sans-serif;
+}
+
+.emptyCart p {
+  font-size: 16px;
+}
+
 @media (max-width: 900px) {
   .cartLayout {
     grid-template-columns: 1fr;

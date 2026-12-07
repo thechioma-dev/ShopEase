@@ -52,10 +52,8 @@
 }
 
 .wishlistButton:hover {
-  color: #e63946;
+  color: #c2410c;
 }
-
-/* Product information */
 
 .productInfo {
   padding: 16px;
@@ -86,8 +84,6 @@
 .reviews {
   color: #888;
 }
-
-/* Price and cart button */
 
 .cardFooter {
   display: flex;
@@ -133,7 +129,7 @@
   cursor: not-allowed;
 }
 
-/* Responsive styling */
+/* media query */
 
 @media (max-width: 480px) {
   .imageContainer {

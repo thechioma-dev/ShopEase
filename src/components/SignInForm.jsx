@@ -3,10 +3,11 @@ import {
   signInWithEmailAndPassword,
   updateProfile,
 } from "firebase/auth";
-import { auth } from "../firebase/firebase";
+import { auth, db } from "../firebase/firebase";
 import styles from "./SignInForm.module.css";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { doc, getDoc, serverTimestamp, setDoc } from "firebase/firestore";
 
 function SignInForm() {
   const [isSignIn, setIsSignIn] = useState(true);
@@ -26,8 +27,14 @@ function SignInForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const navigate = useNavigate();
 
+  const passwordDoNotMatch =
+    confirmPassword.length > 0 && registerPassword !== confirmPassword;
+
   async function handleCreateAccount(e) {
     e.preventDefault();
+
+    if (passwordDoNotMatch) return;
+
     if (!registerEmail && !registerPassword) return;
 
     try {
@@ -37,21 +44,32 @@ function SignInForm() {
         registerPassword,
       );
 
-      await updateProfile(userDetails.user, {
+      const user = userDetails.user;
+
+      await updateProfile(user, {
         displayName,
       });
 
-      // console.log(userDetails.user);
+      await setDoc(doc(db, "users", user?.uid), {
+        uid: user.uid,
+        name: displayName,
+        email: user.email,
+        role: "customer",
+        createdAt: serverTimestamp(),
+      });
 
       setDisplayName("");
       setRegisterEmail("");
       setRegisterPassword("");
       setConfirmPassword("");
+
+      navigate("/dashboard");
     } catch (error) {
       if (error.code === "auth/email-already-in-use") {
         alert("This email already has an account");
       } else {
         console.log(error.message);
+        console.error("registration error", error);
       }
     }
   }
@@ -62,11 +80,26 @@ function SignInForm() {
     setIsSubmitting(true);
 
     try {
-      const user = await signInWithEmailAndPassword(
+      const userCredential = await signInWithEmailAndPassword(
         auth,
         loginEmail,
         loginPassword,
       );
+
+      const user = userCredential.user;
+
+      const userRef = doc(db, "users", user.uid);
+
+      const userSnap = await getDoc(userRef);
+
+      if (userSnap.exists()) {
+        const userData = userSnap.data();
+
+        console.log(userData.name);
+        console.log(userData.email);
+      } else {
+        console.log("user profile not found");
+      }
 
       setLoginEmail("");
       setLoginPassword("");
@@ -240,6 +273,7 @@ function SignInForm() {
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
             />
+            {passwordDoNotMatch && <p>Passwords do not match</p>}
           </div>
 
           <button className={styles.actionButton} type="submit">

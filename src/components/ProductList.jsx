@@ -1,7 +1,7 @@
 import styles from "../components/ProductList.module.css";
 import ProductCard from "../components/ProductCard";
 
-function ProductList({ products, onAddToCart }) {
+function ProductList({ products, onAddToCart, onAddToWishlist }) {
   return (
     <div className={styles.productGrid}>
       {products?.map((product) => (
@@ -9,6 +9,7 @@ function ProductList({ products, onAddToCart }) {
           product={product}
           key={product.id}
           onAddToCart={onAddToCart}
+          onAddToWishlist={onAddToWishlist}
         />
       ))}
     </div>

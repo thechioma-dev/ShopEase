@@ -9,9 +9,13 @@ function Wishlist({
   onRemoveFromWishlist,
   onMoveAllToCart,
 }) {
-  function handleMoveToCart(item) {
-    onAddToCart(item, 1);
-    onRemoveFromWishlist(item.id);
+  async function handleMoveToCart(item) {
+    try {
+      await onAddToCart(item, 1);
+      await onRemoveFromWishlist(item.id);
+    } catch (error) {
+      console.error("Error moving item to cart:", error);
+    }
   }
 
   const totalItems = wishlistItems.length;
@@ -24,62 +28,75 @@ function Wishlist({
           <p>{totalItems} saved items · synced to your account</p>
         </div>
 
-        <button className={styles.moveAllBtn} onClick={onMoveAllToCart}>
-          <ShoppingCart size={15} />
-          Move all to cart
-        </button>
+        {wishlistItems.length === 0 ? (
+          ""
+        ) : (
+          <button className={styles.moveAllBtn} onClick={onMoveAllToCart}>
+            <ShoppingCart size={15} />
+            Move all to cart
+          </button>
+        )}
       </div>
 
-      <div className={styles.wishlistGrid}>
-        {wishlistItems.map((item) => {
-          return (
-            <div className={styles.productCard} key={item.id}>
-              <div className={`${styles.productImage} ${styles[item.bgColor]}`}>
-                <img
-                  src={item.thumbnail}
-                  alt={item.title}
-                  className={styles.productImage}
-                />
-
-                <button
-                  className={styles.heartBtn}
-                  aria-label="Remove from wishlist"
+      {wishlistItems.length === 0 ? (
+        <div className={styles.emptyWishlist}>
+          <h2>Your wishlist is empty</h2>
+          <p>You haven't added any product to your wishlist yet!</p>
+        </div>
+      ) : (
+        <div className={styles.wishlistGrid}>
+          {wishlistItems.map((item) => {
+            return (
+              <div className={styles.productCard} key={item.id}>
+                <div
+                  className={`${styles.productImage} ${styles[item.bgColor]}`}
                 >
-                  <Heart size={17} fill="currentColor" />
-                </button>
-              </div>
-
-              <div className={styles.productInfo}>
-                <span className={styles.category}>{item.category}</span>
-
-                <h3>{item.title}</h3>
-
-                <div className={styles.rating}>
-                  <StarRating
-                    maxRating={5}
-                    size={17}
-                    defaultRating={item.rating}
-                    readOnly={true}
-                    color="#D97706"
+                  <img
+                    src={item.thumbnail}
+                    alt={item.title}
+                    className={styles.productImage}
                   />
+
+                  <button
+                    className={styles.heartBtn}
+                    aria-label="Remove from wishlist"
+                  >
+                    <Heart size={17} fill="currentColor" />
+                  </button>
                 </div>
 
-                <p className={styles.price}>
-                  ${item.price.toLocaleString("en-US")}
-                </p>
+                <div className={styles.productInfo}>
+                  <span className={styles.category}>{item.category}</span>
 
-                <button
-                  className={styles.moveToCartBtn}
-                  onClick={() => handleMoveToCart(item)}
-                >
-                  <ShoppingCart size={14} />
-                  Move to cart
-                </button>
+                  <h3>{item.title}</h3>
+
+                  <div className={styles.rating}>
+                    <StarRating
+                      maxRating={5}
+                      size={17}
+                      defaultRating={item.rating}
+                      readOnly={true}
+                      color="#D97706"
+                    />
+                  </div>
+
+                  <p className={styles.price}>
+                    ${item.price.toLocaleString("en-US")}
+                  </p>
+
+                  <button
+                    className={styles.moveToCartBtn}
+                    onClick={() => handleMoveToCart(item)}
+                  >
+                    <ShoppingCart size={14} />
+                    Move to cart
+                  </button>
+                </div>
               </div>
-            </div>
-          );
-        })}
-      </div>
+            );
+          })}
+        </div>
+      )}
     </section>
   );
 }
