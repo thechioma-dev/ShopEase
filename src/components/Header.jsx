@@ -62,8 +62,8 @@ function Header({ handleLogout, firstName, isHomePage }) {
           </div>
 
           {isHomePage && (
-            <Link to="/cart">
-              <ShoppingCart size={23} />
+            <Link to="/">
+              <LogOut size={20} />
             </Link>
           )}
         </div>
