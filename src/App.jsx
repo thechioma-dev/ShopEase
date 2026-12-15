@@ -15,10 +15,13 @@ import {
   collection,
   deleteDoc,
   doc,
+  getDocs,
   onSnapshot,
   setDoc,
   updateDoc,
 } from "firebase/firestore";
+import PaymentSuccessPage from "./pages/PaymentSuccessPage";
+import Toast from "./components/Toast";
 
 function App() {
   const [user, setUser] = useState(null);
@@ -30,6 +33,7 @@ function App() {
   const [wishlistItems, setWishlistItems] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [selectedFeature, setSelectedFeature] = useState("Featured");
+  const [toastMessage, setToastMessage] = useState("");
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
@@ -114,6 +118,16 @@ function App() {
     return unsubscribe;
   }, [user, loading]);
 
+  useEffect(() => {
+    if (toastMessage) {
+      const timer = setTimeout(() => {
+        setToastMessage("");
+      }, 2000);
+
+      return () => clearTimeout(timer);
+    }
+  }, [toastMessage]);
+
   if (loading) {
     return <p>Loading...</p>;
   }
@@ -148,6 +162,8 @@ function App() {
     }
 
     await saveCartItems(product, updatedQuantity);
+
+    setToastMessage("Product added to cart!");
   }
 
   async function saveCartItems(product, quantity) {
@@ -284,6 +300,22 @@ function App() {
     }
   }
 
+  async function handleClearCart() {
+    const user = auth.currentUser;
+
+    if (!user) return;
+
+    const cartRef = collection(db, "users", user.uid, "cart");
+
+    const cartSnapshot = await getDocs(cartRef);
+
+    const deletePromises = cartSnapshot.docs.map((cartItem) =>
+      deleteDoc(cartItem.ref),
+    );
+
+    await Promise.all(deletePromises);
+  }
+
   return (
     <BrowserRouter>
       <Routes>
@@ -346,13 +378,25 @@ function App() {
 
             <Route
               path="/checkout"
-              element={<CheckoutPage cartItems={cartItems} />}
+              element={
+                <CheckoutPage
+                  cartItems={cartItems}
+                  onClearCart={handleClearCart}
+                />
+              }
+            />
+
+            <Route
+              path="/payment-success/:reference"
+              element={<PaymentSuccessPage />}
             />
           </Route>
         </Route>
 
         <Route element={<div>404 Not Found</div>} />
       </Routes>
+
+      {toastMessage && <Toast message={toastMessage} />}
     </BrowserRouter>
   );
 }

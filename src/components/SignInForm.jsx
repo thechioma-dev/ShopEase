@@ -8,6 +8,7 @@ import styles from "./SignInForm.module.css";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { doc, getDoc, serverTimestamp, setDoc } from "firebase/firestore";
+import { Eye, EyeOff } from "lucide-react";
 
 function SignInForm() {
   const [isSignIn, setIsSignIn] = useState(true);
@@ -26,6 +27,9 @@ function SignInForm() {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const navigate = useNavigate();
+
+  const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState("");
 
   const passwordDoNotMatch =
     confirmPassword.length > 0 && registerPassword !== confirmPassword;
@@ -78,6 +82,7 @@ function SignInForm() {
     e.preventDefault();
 
     setIsSubmitting(true);
+    setError("");
 
     try {
       const userCredential = await signInWithEmailAndPassword(
@@ -109,6 +114,7 @@ function SignInForm() {
       console.log("Login successful!", user);
     } catch (error) {
       console.log(error.message);
+      setError("Invalid email or password. Please try again");
     } finally {
       setIsSubmitting(false);
     }
@@ -170,13 +176,23 @@ function SignInForm() {
 
           <div className={styles.inputGroup}>
             <label htmlFor="password">Password</label>
-            <input
-              type="password"
-              id="password"
-              name="password"
-              value={loginPassword}
-              onChange={(e) => setLoginPassword(e.target.value)}
-            />
+            <div className={styles.passwordInput}>
+              <input
+                type={showPassword ? "text" : "password"}
+                id="password"
+                name="password"
+                value={loginPassword}
+                onChange={(e) => setLoginPassword(e.target.value)}
+              />
+
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+              >
+                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+              </button>
+            </div>
+            {error && <p className={styles.errorMessage}>{error}</p>}
           </div>
 
           <div className={styles.forgotPassword}>

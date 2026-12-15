@@ -1,8 +1,24 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { LockKeyhole, ChevronLeft } from "lucide-react";
 import styles from "./CheckoutPage.module.css";
+import { useState } from "react";
+import Paystack from "@paystack/inline-js";
 
-function Checkout({ cartItems }) {
+import { auth } from "../firebase/firebase";
+
+function Checkout({ cartItems, onClearCart }) {
+  const [email, setEmail] = useState("");
+  const [fullname, setFullname] = useState("");
+  const [phoneNumber, setPhoneNumber] = useState("");
+  const [city, setCity] = useState("");
+  const [address, setAddress] = useState("");
+  const [state, setState] = useState("Lagos");
+
+  const [isPaying, setIsPaying] = useState(false);
+  const [paymentError, setPaymentError] = useState("");
+
+  const navigate = useNavigate();
+
   const states = [
     "Abia",
     "Adamawa",
@@ -52,6 +68,135 @@ function Checkout({ cartItems }) {
     0,
   );
 
+  async function handlePayment() {
+    if (
+      !fullname.trim() ||
+      !email.trim() ||
+      !phoneNumber.trim() ||
+      !city.trim() ||
+      !address.trim() ||
+      !state
+    ) {
+      setPaymentError("Please enter your email address");
+      return;
+    }
+
+    // Make sure the cart isn't empty
+    if (cartItems.length === 0) {
+      setPaymentError("Your cart is empty.");
+      return;
+    }
+
+    setPaymentError("");
+    setIsPaying(true);
+
+    const user = auth.currentUser;
+
+    if (!user) {
+      setPaymentError("Please sign in to continue");
+      return;
+    }
+
+    //provide an ID token for the user
+    const idToken = await user.getIdToken();
+
+    try {
+      const response = await fetch(
+        "http://localhost:5000/api/payment/initialize",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${idToken}`,
+          },
+          body: JSON.stringify({
+            // Customer information
+            customer: {
+              fullname,
+              email,
+              phoneNumber,
+              city,
+              address,
+              state,
+            },
+            cartItems,
+            amount: subtotal,
+          }),
+        },
+      );
+
+      const result = await response.json();
+
+      if (!response.ok || !result.status) {
+        throw new Error(result.message || "Payment initialization failed");
+      }
+
+      const accessCode = result.data.access_code;
+
+      const popup = new Paystack();
+
+      popup.resumeTransaction(accessCode, {
+        // this runs is the payment is successful
+        onSuccess: async (transaction) => {
+          try {
+            const verificationResponse = await fetch(
+              "http://localhost:5000/api/payment/verify",
+              {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  Authorization: `Bearer ${idToken}`,
+                },
+                body: JSON.stringify({
+                  reference: transaction.reference,
+                }),
+              },
+            );
+
+            const verificationResult = await verificationResponse.json();
+
+            if (!verificationResponse.ok || !verificationResult.status) {
+              throw new Error(
+                verificationResult.message || "Payment verification failed.",
+              );
+            }
+
+            console.log("Verified payment:", verificationResult.data);
+
+            try {
+              await onClearCart();
+            } catch (error) {
+              console.error("Unable to clear cart:", error);
+            }
+
+            navigate(`/payment-success/${verificationResult.data.reference}`);
+          } catch (error) {
+            console.error("Verification error:", error);
+            setPaymentError(error.message || "Unable to verify payment.");
+          }
+        },
+
+        // This runs if the customer cancels the payment
+        onCancel: () => {
+          setPaymentError("Payment was cancelled.");
+        },
+
+        // This runs if the popup encounters an error
+        onError: (error) => {
+          setPaymentError(error.message || "Unable to load payment.");
+        },
+      });
+    } catch (error) {
+      console.error("Payment error:", error);
+
+      setPaymentError(
+        error.message || "Something went wrong. Please try again.",
+      );
+    } finally {
+      setIsPaying(false);
+    }
+  }
+
   return (
     <div className={styles.checkout}>
       <Link to="/cart" className={styles.backLink}>
@@ -72,7 +217,13 @@ function Checkout({ cartItems }) {
             <div className={styles.formGrid}>
               <div className={styles.formGroup}>
                 <label htmlFor="fullName">Full name</label>
-                <input type="text" id="fullName" placeholder="Your Name" />
+                <input
+                  type="text"
+                  id="fullName"
+                  placeholder="Your Name"
+                  value={fullname}
+                  onChange={(e) => setFullname(e.target.value)}
+                />
               </div>
 
               <div className={styles.formGroup}>
@@ -81,29 +232,51 @@ function Checkout({ cartItems }) {
                   type="email"
                   id="email"
                   placeholder="ada.okafor@example.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
                 />
               </div>
 
               <div className={styles.formGroup}>
                 <label htmlFor="phone">Phone number</label>
-                <input type="tel" id="phone" placeholder="0803 123 4567" />
+                <input
+                  type="tel"
+                  id="phone"
+                  placeholder="0803 123 4567"
+                  value={phoneNumber}
+                  onChange={(e) => setPhoneNumber(e.target.value)}
+                />
               </div>
             </div>
 
             <div className={styles.formGroupCity}>
               <label htmlFor="city">City</label>
-              <input type="text" id="city" />
+              <input
+                type="text"
+                id="city"
+                value={city}
+                onChange={(e) => setCity(e.target.value)}
+              />
             </div>
 
             <div className={styles.formGroup}>
               <label htmlFor="address">Delivery address</label>
-              <input type="text" id="address" />
+              <input
+                type="text"
+                id="address"
+                value={address}
+                onChange={(e) => setAddress(e.target.value)}
+              />
             </div>
 
             <div className={styles.formGroup}>
               <label htmlFor="state">State</label>
 
-              <select id="state" defaultValue="Lagos">
+              <select
+                id="state"
+                value={state}
+                onChange={(e) => setState(e.target.value)}
+              >
                 <option value="" disabled>
                   Select your state
                 </option>
@@ -166,10 +339,23 @@ function Checkout({ cartItems }) {
             </div>
           </div>
 
-          <button type="button" className={styles.payButton}>
+          <button
+            type="button"
+            className={styles.payButton}
+            disabled={isPaying}
+            onClick={handlePayment}
+          >
             <LockKeyhole size={16} />
-            Pay ₦{subtotal.toLocaleString("en-NG")}
+            {isPaying
+              ? "Initializing payment..."
+              : ` Pay ₦${subtotal.toLocaleString("en-NG")}`}
           </button>
+
+          {paymentError && (
+            <p role="alert" className={styles.paymentNote}>
+              {paymentError}
+            </p>
+          )}
 
           <p className={styles.paymentNote}>
             Payments are processed securely by Paystack. You will confirm in the

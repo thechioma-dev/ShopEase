@@ -1,0 +1,27 @@
+.toast {
+  position: fixed;
+  top: 60px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: "Inter", sans-serif;
+  color: #111827;
+  background-color: transparent;
+  padding: 12px 24px;
+  border-radius: 6px;
+  font-size: 15px;
+  z-index: 1000;
+  transform: translateX((-50%));
+  animation: slideDown 0.3s ease forwards;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
