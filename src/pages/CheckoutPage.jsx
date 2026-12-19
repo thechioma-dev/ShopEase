@@ -69,6 +69,7 @@ function Checkout({ cartItems, onClearCart }) {
   );
 
   async function handlePayment() {
+    alert(import.meta.env.VITE_PAYMENT_URL);
     if (
       !fullname.trim() ||
       !email.trim() ||
