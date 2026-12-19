@@ -103,6 +103,8 @@ function Checkout({ cartItems, onClearCart }) {
     const base_url =
       import.meta.env.VITE_PAYMENT_URL || "http://localhost:5000";
 
+    console.log("Payment URL:", base_url);
+
     try {
       const response = await fetch(`${base_url}/api/payment/initialize`, {
         method: "POST",
