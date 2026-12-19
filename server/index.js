@@ -12,10 +12,18 @@ dotenv.config();
 
 const require = createRequire(import.meta.url);
 
-const serviceAccount = require("./serviceAccountKey.json");
+// const serviceAccount = require("./serviceAccountKey.json");
+
+// const firebaseApp = initializeApp({
+//   credential: cert(serviceAccount),
+// });
 
 const firebaseApp = initializeApp({
-  credential: cert(serviceAccount),
+  credential: cert({
+    projectId: process.env.FIREBASE_PROJECT_ID,
+    clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
+    privateKey: process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, "\n"),
+  }),
 });
 
 const db = getFirestore(firebaseApp);
@@ -283,7 +291,7 @@ app.post("/api/payment/verify", authenticateUser, async (req, res) => {
 });
 
 //to start the server
-const PORT = 5000;
+const PORT = process.env.PORT || 5000;
 
 app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);

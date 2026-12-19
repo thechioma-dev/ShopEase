@@ -139,8 +139,10 @@ function Checkout({ cartItems, onClearCart }) {
         // this runs is the payment is successful
         onSuccess: async (transaction) => {
           try {
+            const base_url = import.meta.env.VITE_PAYMENT_URL;
+
             const verificationResponse = await fetch(
-              "http://localhost:5000/api/payment/verify",
+              `${base_url}/api/payment/verify`,
               {
                 method: "POST",
                 headers: {
