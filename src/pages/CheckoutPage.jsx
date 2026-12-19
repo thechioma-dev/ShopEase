@@ -100,30 +100,30 @@ function Checkout({ cartItems, onClearCart }) {
     //provide an ID token for the user
     const idToken = await user.getIdToken();
 
+    const base_url =
+      import.meta.env.VITE_PAYMENT_URL || "http://localhost:5000";
+
     try {
-      const response = await fetch(
-        "http://localhost:5000/api/payment/initialize",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${idToken}`,
-          },
-          body: JSON.stringify({
-            // Customer information
-            customer: {
-              fullname,
-              email,
-              phoneNumber,
-              city,
-              address,
-              state,
-            },
-            cartItems,
-            amount: subtotal,
-          }),
+      const response = await fetch(`${base_url}/api/payment/initialize`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${idToken}`,
         },
-      );
+        body: JSON.stringify({
+          // Customer information
+          customer: {
+            fullname,
+            email,
+            phoneNumber,
+            city,
+            address,
+            state,
+          },
+          cartItems,
+          amount: subtotal,
+        }),
+      });
 
       const result = await response.json();
 
@@ -139,8 +139,6 @@ function Checkout({ cartItems, onClearCart }) {
         // this runs is the payment is successful
         onSuccess: async (transaction) => {
           try {
-            const base_url = import.meta.env.VITE_PAYMENT_URL;
-
             const verificationResponse = await fetch(
               `${base_url}/api/payment/verify`,
               {
